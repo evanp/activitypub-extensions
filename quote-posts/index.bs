@@ -1,0 +1,253 @@
+<pre class="metadata">
+Title: Quote Posts
+Shortname: quote-posts
+Status: LD
+Text Macro: LONGSTATUS Draft
+ED: https://evanp.github.io/activitypub-extensions/quote-posts/
+Editor: Evan Prodromou, evan@socialwebfoundation.org, https://evanp.me/
+Repository: evanp/activitypub-extensions
+Abstract: This FEP describes the mechanism defined in [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/) and the [Activity Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/) for making quote posts, that is, [Announce](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-announce) activities with additional commentary.
+Status Text: This is a republished version of <a href="https://codeberg.org/fediverse/fep/src/branch/main/fep/dd4b/fep-dd4b.md">FEP-dd4b</a>, which has Draft status. The FEP repository remains the primary home for revisions. This edition converts the source to Bikeshed without changing its technical content.
+!FEP: <a href="https://w3id.org/fep/dd4b">FEP-dd4b</a>
+!FEP Status: Draft
+!Source: <a href="https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/dd4b/fep-dd4b.md">Upstream source at a02fa86d3966</a>
+!Source Revision: a02fa86d3966e55e3dabe52c7e68a0bb78519292
+!License: <a href="https://www.w3.org/copyright/software-license-2023/">W3C Software and Document License (2023)</a>
+!Upstream License: <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal</a>
+Boilerplate: copyright no, conformance no, references no
+Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
+</pre>
+
+## Motivation {#motivation}
+
+Redistributing content or activities created by other actors is a key activity on the social web. The [Announce](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-announce) activity type is defined in Activity Streams 2.0 ("AS2") to represent this activity. `Announce` is used in ActivityPub to provide sharing functionality; see [7.11 Announce Activity (sharing)](https://www.w3.org/TR/activitypub/#announce-activity-inbox).
+
+The [Activity](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-activity) object type in AS2 inherits all the properties of the [Object](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-activity) type. This means that **all** activity types have a rich set of properties for representation as first-class content on the social web. The `Announce` type is no exception.
+
+However, the ActivityPub specification does not describe how to use those properties to provide additional commentary, metadata, and files for the shared content. Called ["quote Tweets"](https://en.wikipedia.org/wiki/Tweet_(social_media)#Quote_tweets), "repost with comment", or ["quote posts"](https://help.instagram.com/279780184399513), this kind of extended sharing gives additional context to shared objects.
+
+This FEP describes how to use the `content` property to provide this commentary, as well as other properties that may be useful in this context. It is applicable to uses of Activity Streams 2.0 in general; where it applies to ActivityPub, it is noted.
+
+## Specification {#specification}
+
+- The `object` property of an `Announce` activity MUST be a reference to the shared content. It MAY be an AS2 `Object` or a `Link`, either as a JSON object or as a URL.
+- The `content` property of an `Announce` activity MAY be used to provide additional commentary on the shared content.
+- The `attachment` property of an `Announce` activity MAY be used to provide additional media content related to the shared content or the commentary.
+- The `tag` property of an `Announce` activity MAY be used to provide additional metadata, such as [Mention](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-mention) objects or [Hashtag](https://swicg.github.io/miscellany/) objects, about the shared content or the commentary.
+- The `inReplyTo` property of an `Announce` activity MAY be used to connect an `Announce` activity to another object as a reply. The replied-to object MAY be the shared content, but this is unusual; it MAY also be part of a separate conversation.
+- An `Announce` activity with an `inReplyTo` property SHOULD be included in the `replies` collection of the object being replied to.
+- `Announce` activities SHOULD be counted as part of the `shares` collection of the shared content, regardless of any additional properties, as defined in [7.11 Announce Activity (sharing)](https://www.w3.org/TR/activitypub/#announce-activity-inbox).
+
+## Examples {#examples}
+
+### Basic Quote Post {#basic-quote-post}
+
+This represents a simple quote post, where the actor is sharing a note from another actor with commentary.
+
+```json
+{
+  "@context": "https://www.w3.org/ns/activitystreams",
+  "id": "https://example.com/activities/aaabbbccc",
+  "type": "Announce",
+  "actor": "https://example.com/users/evan",
+  "to": "https://example.com/users/evan/followers",
+  "object": {
+    "id": "https://example.com/notes/1234",
+    "type": "Note",
+    "attributedTo": "https://example.com/users/franklin"
+  },
+  "content": "I think that this is a good point and should be shared."
+}
+```
+
+### Quote Post with Attachment {#quote-post-with-attachment}
+
+This represents a quote post with an attachment, where the actor is sharing a note from another actor with commentary and an image.
+
+```json
+{
+  "@context": "https://www.w3.org/ns/activitystreams",
+  "id": "https://example.com/activities/dddeeefff",
+  "type": "Announce",
+  "actor": "https://example.com/users/evan",
+  "to": "https://example.com/users/evan/followers",
+  "object": {
+    "id": "https://example.com/notes/1234",
+    "type": "Note",
+    "attributedTo": "https://example.com/users/franklin"
+  },
+  "content": "The author describes the rock formations of Crete; here's an example from my recent visit.",
+  "attachment": {
+    "type": "Link",
+    "mediaType": "image/jpeg",
+    "url": "https://example.com/images/1234.jpg"
+  }
+}
+```
+
+### Quote Post with Hashtag {#quote-post-with-hashtag}
+
+This represents a quote post with a hashtag, where the actor is sharing a note from another actor with commentary and a hashtag.
+
+```json
+{
+  "@context": "https://www.w3.org/ns/activitystreams",
+  "id": "https://example.com/activities/ghhiijjkk",
+  "type": "Announce",
+  "actor": "https://example.com/users/evan",
+  "to": "https://example.com/users/evan/followers",
+  "object": {
+    "id": "https://example.com/notes/1234",
+    "type": "Note",
+    "attributedTo": "https://example.com/users/franklin"
+  },
+  "content": "Great description of Cretan geology; saving it for my next trip. <a href='https://example.com/tags/evanstriptocrete'>#evanstriptocrete</a>",
+  "tag": {
+    "type": "Hashtag",
+    "href": "https://example.com/tags/evanstriptocrete",
+    "name": "evanstriptocrete"
+  }
+}
+```
+
+### Quote Post with Mention {#quote-post-with-mention}
+
+This represents a quote post with a mention, where the actor is sharing a note from another actor with commentary and a mention.
+
+```json
+{
+  "@context": "https://www.w3.org/ns/activitystreams",
+  "id": "https://example.com/activities/lllmmnnoo",
+  "type": "Announce",
+  "actor": "https://example.com/users/evan",
+  "to": ["https://example.com/users/evan/followers", "https://example.com/users/jeff"],
+  "object": {
+    "id": "https://example.com/notes/1234",
+    "type": "Note",
+    "attributedTo": "https://example.com/users/franklin"
+  },
+  "content": "<a href='https://example.com/users/jeff'>@jeff</a> you might like this Cretan geology article.",
+  "tag": {
+    "type": "Mention",
+    "href": "https://example.com/users/jeff",
+    "name": "jeff"
+  }
+}
+```
+
+The author of the quoted material can also be mentioned.
+
+
+```json
+{
+  "@context": "https://www.w3.org/ns/activitystreams",
+  "id": "https://example.com/activities/pppqqqrrr",
+  "type": "Announce",
+  "actor": "https://example.com/users/evan",
+  "to": ["https://example.com/users/evan/followers", "https://example.com/users/franklin"],
+  "object": {
+    "id": "https://example.com/notes/1234",
+    "type": "Note",
+    "attributedTo": "https://example.com/users/franklin"
+  },
+  "content": "<a href='https://example.com/users/franklin'>@franklin</a> wrote this great Cretan geology article.",
+  "tag": {
+    "type": "Mention",
+    "href": "https://example.com/users/franklin",
+    "name": "franklin"
+  }
+}
+```
+
+### Quote Post as Reply {#quote-post-as-reply}
+
+A quote post can be used as a reply, often to share evidence or information from another source.
+
+```json
+{
+  "@context": "https://www.w3.org/ns/activitystreams",
+  "id": "https://example.com/activities/rrrsssttt",
+  "type": "Note",
+  "actor": "https://example.com/users/jeff",
+  "to": "https://example.com/users/jeff/followers",
+  "content": "Does anyone know where I can find a good article on Cretan geology?",
+  "replies": {
+    "id": "https://example.com/activities/rrrsssttt/replies",
+    "type": "Collection",
+    "totalItems": 1,
+    "items": [
+      {
+        "id": "https://example.com/activities/lllmmnnoo",
+        "type": "Announce",
+        "actor": "https://example.com/users/evan",
+        "object": {
+          "id": "https://example.com/notes/1234",
+          "type": "Note",
+          "attributedTo": "https://example.com/users/franklin"
+        },
+        "content": "<a href='https://example.com/users/jeff'>@jeff</a> you might like this Cretan geology article.",
+        "tag": {
+          "type": "Mention",
+          "href": "https://example.com/users/jeff",
+          "name": "jeff"
+        },
+        "inReplyTo": "https://example.com/activities/rrrsssttt"
+      }
+    ]
+  }
+}
+```
+
+## User interface guidance {#user-interface-guidance}
+
+A common representation of quote posts is to include the `object` of the `Announce` as an embedded card or other representation, with the `content` of the `Announce` object as introductory text.
+
+<img src="quote-post.png" alt="Example of a quote post in a microblogging interface">
+
+## Security considerations {#security-considerations}
+
+For all `Announce` activities, it's important to consider how much of the shared content to expose to the recipient of the `Announce` activity. Using an URL as a reference, or including a limited set of metadata as in the examples in this FEP, allows the publishing server for the shared content to control access to the content. See [Inclusion of the shared object](https://www.w3.org/wiki/ActivityPub/Primer/Announce_activity#Inclusion_of_the_shared_object) in the [ActivityPub Primer](https://www.w3.org/wiki/ActivityPub/Primer) for more information.
+
+## Privacy considerations {#privacy-considerations}
+
+### Consent to be shared {#consent-to-be-shared}
+
+The creator of the quoted content can indicate their consent to be quoted using the `shares` collection. If the creator consents to being quoted, they can add the quote post to the `shares` collection. If they do not consent, they can omit the quote post or remove it.
+
+Servers SHOULD provide affordances to allow creators to add to, and remove from, the `shares` collection. Servers may provide opt-in consent, where `Announce` activities are not added to the `shares` collection unless the original author explicitly adds them. The server MAY provide opt-out consent, where `Announce` activities are added to the `shares` collection automatically on receipt, but can be removed by the original author.
+
+Consumers of quote posts can refer to the `shares` collection at any time to determine if the publisher has expressed consent. Consent may be extended or withdrawn at any time.
+
+Consumers SHOULD indicate if the original author has consented to the quote post, and MAY obscure or hide quote posts that do not have the original author's consent.
+
+
+## References {#references}
+
+- James Snell, Evan Prodromou, et al. [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/). W3C Recommendation. 8 May 2018.
+- James Snell, Evan Prodromou, et al. [Activity Streams Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/). W3C Recommendation. 8 May 2018.
+- Christine Lemmer-Webber, Jessica Tallon, et al. [ActivityPub](https://www.w3.org/TR/activitypub/). W3C Recommendation. 23 January 2018.
+- Evan Prodromou. [ActivityPub Miscellaneous Terms](https://swicg.github.io/miscellany/). W3C Social Web Community Group Draft Report. 3 October 2024.
+- W3C members and contributors. [ActivityPub Primer](https://www.w3.org/wiki/ActivityPub/Primer). W3C Wiki. 2023 and later.
+
+
+## License {#license}
+
+Copyright © 2026 Evan Prodromou. This edition is distributed under the
+[W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
+The [full license text](https://evanp.github.io/activitypub-extensions/LICENSE)
+is included in this publication. This edition includes material republished
+from the FEP identified above, with editorial changes for Bikeshed publication.
+The upstream FEP content remains available under its original CC0 dedication.
+
+## Upstream copyright notice {#copyright}
+
+The following notice applies to the upstream FEP:
+
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+
+To the extent possible under law, the authors of this Fediverse Enhancement Proposal have waived all copyright and related or neighboring rights to this work.
+
+## Supporting files {#supporting-files}
+
+- [quote-post.drawio](quote-post.drawio)
+- [quote-post.png](quote-post.png)

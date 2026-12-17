@@ -1,0 +1,291 @@
+<pre class="metadata">
+Title: OAuth 2.0 Profile for the ActivityPub API
+Shortname: oauth-2-0-profile-for-the-activitypub-api
+Status: LD
+Text Macro: LONGSTATUS Draft
+ED: https://evanp.github.io/activitypub-extensions/oauth-2-0-profile-for-the-activitypub-api/
+Editor: Evan Prodromou, evanp@socialwebfoundation.org, https://evanp.me/
+Repository: evanp/activitypub-extensions
+Abstract: This FEP defines a mechanism for using an ActivityPub object ID as the `client_id` in the OAuth 2.0 authorization code flow.  (An earlier version defined a full profile for using OAuth 2.0 with the ActivityPub API, but this version has been abbreviated to focus only on the client ID mechanism. The title has been retained to accommodate FEP tooling.)
+Status Text: This is a republished version of <a href="https://codeberg.org/fediverse/fep/src/branch/main/fep/d8c2/fep-d8c2.md">FEP-d8c2</a>, which has Draft status. The FEP repository remains the primary home for revisions. This edition converts the source to Bikeshed without changing its technical content.
+!FEP: <a href="https://w3id.org/fep/d8c2">FEP-d8c2</a>
+!FEP Status: Draft
+!Source: <a href="https://codeberg.org/fediverse/fep/src/commit/a02fa86d3966e55e3dabe52c7e68a0bb78519292/fep/d8c2/fep-d8c2.md">Upstream source at a02fa86d3966</a>
+!Source Revision: a02fa86d3966e55e3dabe52c7e68a0bb78519292
+!License: <a href="https://www.w3.org/copyright/software-license-2023/">W3C Software and Document License (2023)</a>
+!Upstream License: <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0 Universal</a>
+Boilerplate: copyright no, conformance no, references no
+Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
+</pre>
+
+## Motivation {#motivation}
+
+[ActivityPub](https://www.w3.org/TR/activitypub/) defines the ActivityPub API, a RESTful HTTP API for stream-oriented social software. This API allows client software to read ActivityPub objects, including actors, collections, activities, and content objects. Client software can also create new `Activity` objects by posting to an actor's `outbox` collection (also called "client-to-server" or "c2s").
+
+The ActivityPub specification does not define an authorization mechanism for the API, although the [ActivityPub Primer Authorization and Authentication](https://www.w3.org/wiki/SocialCG/ActivityPub/Authentication_Authorization) recommendations include some suggestions. Although there are many ways to implement client authorization for an API, OAuth 2.0 is a popular and well-understood framework.
+
+OAuth 2.0 is broad and encompasses a number of different techniques and use cases. [OAuth 2.0 Simplified](https://www.oauth.com/) documents the most common profile of OAuth 2.0: [authorization code flow](https://datatracker.ietf.org/doc/html/rfc6749#section-4.1) and bearer tokens. Many OAuth 2.0 client libraries implement this profile.
+
+The OAuth 2.0 authorization code flow requires two main endpoints for a client to initiate the flow: an authorization endpoint and a token endpoint. These can be discovered using the `endpoints` property of the ActivityPub actor or the [Authorization Server Metadata](https://www.ietf.org/rfc/rfc8414.txt) endpoint from RFC 8414.
+
+The OAuth 2.0 flow uses a *client identifier* to show important information about the client software to the user, and to avoid certain classes of spoofing attacks.
+
+A common use case for OAuth 2.0 is an API supplied by a single provider. With a single provider, the client developer can register a client ID out of band using the provider's developer Web site or other tools.
+
+With multiple providers, as with the Fediverse, out-of-band registration becomes untenable. With tens of thousands of known ActivityPub servers on the Internet, client developers cannot manually register client IDs with each provider of the ActivityPub API.
+
+One option is to use [Dynamic Client Registration](https://datatracker.ietf.org/doc/html/rfc7591) protocol from RFC 7591. This defines a standard HTTP endpoint used for registering an application with an authorization server and receiving a unique client identifier.
+
+Dynamic client registration adds some extra complexity on the client side. In particular, client software has to maintain a record of the correct client ID for each authorization server used.
+
+This profile addresses these issues by using a single, well-defined ActivityPub object to identify and describe the client software.
+
+## Client identifier {#client-identifier}
+
+ActivityPub provides a rich vocabulary for describing objects in the social space. Each object in the ActivityPub world has a unique https: URI, which must be dereferenceable to a JSON-LD document describing the object.
+
+This allows a distributed description of ActivityPub API clients that doesn't require out-of-band registration.
+
+Objects dereferenced at the id SHOULD be of type `Application` or `Service`. They MUST have an `id` property with the same value as the `client_id` parameter. They MUST have a `redirectURI` property with the redirect URI for the client (see [Context document](#context-document) below).
+
+Clients SHOULD provide metadata to help users make authorization decisions, including:
+
+- `nameMap` or `name`: The name of the client software.
+- `icon`: An `Image` object with the icon for the client software.
+- `summaryMap` or `summary`: A description of the application or service.
+- `attributedTo`: The `name`, `id`, `icon` and `summary` properties of
+    the actor responsible for the client software.
+
+## Discovery {#discovery}
+
+Support for using ActivityPub object IDs as OAuth 2.0 client IDs can be declared in two ways.
+
+### Actor discovery {#actor-discovery}
+
+An ActivityPub actor can include the `objectIDAsClientID` property. If `true`, client software can use the client ID format in this specification to identify themselves to authorization servers.
+
+### Authorization Server Metadata {#authorization-server-metadata}
+
+An authorization server can declare its support for ActivityPub object IDs as client IDs by adding the `activitypub_object_id_as_client_id` flag to its [Authorization Server Metadata](https://www.ietf.org/rfc/rfc8414.txt).
+
+## Context document {#context-document}
+
+The context document for this specification is at `https://purl.archive.org/socialweb/oauth/2.0`. Its contents are as follows:
+
+```json
+{
+  "@context": {
+    "oauth": "https://purl.archive.org/socialweb/oauth#",
+    "redirectURI": {
+      "@id": "oauth:redirectURI",
+      "@type": "xsd:anyURI"
+    },
+    "objectIDAsClientID": {
+      "@id": "oauth:objectIDAsClientID",
+      "@type": "xsd:boolean"
+    }
+  }
+}
+```
+
+### Context URL aliases {#context-url-aliases}
+
+Aliases are provided for the context URL to allow change over time with backwards compatibility, using a [semantic versioning](https://semver.org/) strategy.
+
+- `https://purl.archive.org/socialweb/oauth/2.0.0` This URL will be bytewise stable, and can be used for clients that use digital signatures or hashes to validate context URLs.
+- `https://purl.archive.org/socialweb/oauth/2.0` The preferred URL. Backwards-compatible changes, such as whitespace and formatting, may be made, but no new terms will be added and none will be removed or modified. Will be kept up to date with the latest 2.0.x version.
+- `https://purl.archive.org/socialweb/oauth/2` New terms may be added, but none will be removed or modified. Will be kept up to date with the latest 2.x.x version.
+- `https://purl.archive.org/socialweb/oauth` The latest version of the context document; backwards-incompatible changes may be applied, such as removing or modifying terms.
+
+New versions of the context document will increment the major, minor and patch version as needed.
+
+## Properties {#properties}
+
+### redirectURI {#redirecturi}
+
+The `redirectURI` property is an IRI that the client uses to receive the authorization code after the user authorizes the client. The server MUST verify that the `redirect_uri` parameter in the authorization request matches the `redirectURI` property of the client object.
+
+### objectIDAsClientID {#objectidasclientid}
+
+This flag has a boolean value, `true` or `false`. If true, the authorization server for the actor with this property supports using ActivityPub object IDs
+as client IDs, as described in this document.
+
+## Examples {#examples}
+
+### Actor flag {#actor-flag}
+
+The following actor description declares that the actor's authorization server supports ActivityPub object IDs as OAuth 2.0 client IDs using the `objectIDAsClientID` flag.
+
+```json
+{
+  "@context": [
+    "https://www.w3.org/ns/activitystreams",
+    "https://purl.archive.org/socialweb/oauth/2.0"
+  ],
+  "id": "https://social.example/user/evan",
+  "inbox": "https://social.example/user/evan/inbox",
+  "outbox": "https://social.example/user/evan/outbox",
+  "endpoints": {
+    "oauthAuthorizationEndpoint": "https://social.example/authorize",
+    "oauthTokenEndpoint": "https://social.example/token"
+  },
+  "objectIDAsClientID": true
+}
+```
+
+### Authorization Server Metadata flag {#authorization-server-metadata-flag}
+
+An authorization server can declare its support for using ActivityPub object IDs as client IDs with the `activitypub_object_id_as_client_id` flag.
+
+```json
+{
+  "issuer": "https://social.example",
+  "authorization_endpoint": "https://social.example/authorize",
+  "token_endpoint": "https://social.example/token",
+  "registration_endpoint": "https://social.example/registration",
+  "scopes_supported": [
+    "read",
+    "write"
+  ],
+  "response_types_supported": [
+    "code"
+  ],
+  "grant_types_supported": [
+    "authorization_code",
+    "refresh_token"
+  ],
+  "code_challenge_methods_supported": [
+    "S256"
+  ],
+  "token_endpoint_auth_methods_supported": [
+    "none"
+  ],
+  "activitypub_object_id_as_client_id": true
+}
+```
+
+### Follower recommender {#follower-recommender}
+
+A Web service that wants to use the ActivityPub API would define an ActivityPub object at `https://followrec.example/client`. This object has a `redirectURI` property with the URI of the Web application's authorization endpoint.
+
+```json
+{
+  "@context": [
+    "https://www.w3.org/ns/activitystreams",
+    "https://purl.archive.org/socialweb/oauth/2.0"
+  ],
+  "id": "https:/followrec.example/apps/myapp",
+  "name": "Follow Recommender",
+  "type": "Service",
+  "icon": {
+    "type": "Image",
+    "url": "http://followrec.example/followrec.png",
+    "width": 256,
+    "height": 256
+  },
+  "summaryMap": {
+    "en": "Follow Recommender is a service that recommends people to follow based on your existing community."
+  },
+  "attributedTo": {
+    "name": "Alyssa P. Hacker",
+    "id": "https://hackers.example/alyssa",
+    "type": "Person",
+    "icon": {
+      "type": "Image",
+      "url": "https://hackers.example/alyssa/icon.png",
+      "width": 256,
+      "height": 256
+    },
+    "summaryMap": {
+      "en": "Alyssa P. Hacker builds cool stuff on the Internet."
+    }
+  },
+  "redirectURI": "https://followrec.example/oauth/callback"
+}
+```
+
+### Mobile checkin app {#mobile-checkin-app}
+
+An iOS app uses the ActivityPub API to post location updates for a user. Because the app is a native program, it uses a static site provided by its version control system to host the client object at `https://developer.git.example/kfc/client.json`.
+
+```json
+{
+  "@context": [
+    "https://www.w3.org/ns/activitystreams",
+    "https://purl.archive.org/socialweb/oauth/2.0"
+  ],
+  "id": "https://developer.git.example/kfc/client.json",
+  "name": "Kentucky Fried Checkin",
+  "type": "Application",
+  "icon": {
+    "type": "Image",
+    "url": "https://developer.git.example/kfc/icon.png",
+    "width": 256,
+    "height": 256
+  },
+  "summaryMap": {
+    "en": "Kentucky Fried Checkin is a mobile app that allows you to post checkins to your ActivityPub timeline."
+  },
+  "attributedTo": {
+    "name": "MobileCorp",
+    "id": "https://mobilecorp.example/organization",
+    "type": "Organization",
+    "icon": {
+      "type": "Image",
+      "url": "https://mobilecorp.example/organization/logo.png",
+      "width": 256,
+      "height": 256
+    },
+    "summaryMap": {
+      "en": "MobileCorp provides cool apps supporting the social web."
+    }
+  },
+  "redirectURI": "checkin:oauth/callback"
+}
+```
+
+Note that the `redirectURI` property is a custom URI scheme for the mobile app.
+
+## Security considerations {#security-considerations}
+
+- [OAuth 2.0 Security Best Current Practice](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-security-topics) provides a number of best practices for implementing OAuth 2.0.
+- One risk of implementing OAuth 2.0 is that the user is redirected to the `redirect_uri` parameter after authorization is complete. This can be used as an attack to treat the authorization server as an open redirector. An app using an OAuth 2.0 authorization endpoint as an open redirector could change the client description document to have a different `redirectURI` for each request. One mitigation would be to archive the `redirectURI` value for each client, and cancel the flow if the value has changed too often.
+- As with any protocol that requires fetching a client-provided URI, the server should take care in dereferencing the `client_id` parameter to avoid attacks such as very large responses, responses that take a long time to generate, or responses with poorly-formatted content.
+- The ActivityPub object used to define the client includes metadata that can be spoofed, like the `name` or `icon`. An attacker could use the name, icon, or publisher of a popular application to trick users into authorizing the attacker's application. Tools such as shared blocklists, reputation systems, and user education can mitigate this risk.
+
+## IANA Considerations {#iana-considerations}
+
+### OAuth Authorization Server Metadata Registry {#oauth-authorization-server-metadata-registry}
+
+The following authorization server metadata value is defined by this
+specification and registered in the IANA "OAuth Authorization Server
+Metadata" registry established in OAuth 2.0 Authorization Server
+Metadata [RFC8414](https://www.ietf.org/rfc/rfc8414.txt).
+
+- Metadata Name: activitypub_object_id_as_client_id
+- Metadata Description: Boolean value specifying whether the authorization server supports using ActivityPub object IDs as client IDs.
+- Change Controller: W3C Social Web Incubator Community Group
+- Specification Document: https://fediverse.codeberg.page/fep/fep/d8c2/
+
+## References {#references}
+
+- Dick Hardt, [The OAuth 2.0 Authorization Framework](https://www.ietf.org/rfc/rfc6749.txt), 2012
+- Christine Lemmer Webber, Jessica Tallon, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
+
+
+## License {#license}
+
+Copyright © 2026 Evan Prodromou. This edition is distributed under the
+[W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
+The [full license text](https://evanp.github.io/activitypub-extensions/LICENSE)
+is included in this publication. This edition includes material republished
+from the FEP identified above, with editorial changes for Bikeshed publication.
+The upstream FEP content remains available under its original CC0 dedication.
+
+## Upstream copyright notice {#copyright}
+
+The following notice applies to the upstream FEP:
+
+CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
+
+To the extent possible under law, the authors of this Fediverse Enhancement Proposal have waived all copyright and related or neighboring rights to this work.
