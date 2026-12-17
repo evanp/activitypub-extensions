@@ -18,7 +18,11 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Motivation {#motivation}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Motivation # {#motivation}
 
 [ActivityPub](https://www.w3.org/TR/activitypub/) is a protocol for federated social networking. It uses HTTPS URLs to identify actors, that is, the people, organizations, applications and groups that use the protocol.
 
@@ -43,7 +47,7 @@ Second, it becomes inconvenient to use subdomains or alternate domains for actor
 
 This specification defines a way to discover a Webfinger address from an ActivityPub actor without constructing it from properties and URL parsing. It gives domain owners the option to use a registered domain for their Webfinger addresses, and host their ActivityPub server on a subdomain or a different domain. The Mastodon method can be used as a fallback.
 
-## Specification {#specification}
+# Specification # {#specification}
 
 - An ActivityPub actor SHOULD include a `webfinger` property, which is a canonical Webfinger address for the actor.
 - The `webfinger` property is functional, that is, there can be at most one `webfinger` property per actor.
@@ -51,7 +55,7 @@ This specification defines a way to discover a Webfinger address from an Activit
 - The identity in the `webfinger` property SHOULD be a plain Webfinger address, like `user@domain.example`.
 - The identity in the `webfinger` property MAY be an `acct:` URL, like `acct:user@domain.example`.
 
-## Context {#context}
+# Context # {#context}
 
 The context document for this specification is `https://purl.archive.org/socialweb/webfinger`. Its contents are as follows:
 
@@ -68,7 +72,7 @@ The context document for this specification is `https://purl.archive.org/socialw
 }
 ```
 
-## Examples {#examples}
+# Examples # {#examples}
 
 A publisher can include the `webfinger` property for an actor.
 
@@ -137,11 +141,11 @@ The publisher can include the `webfinger` property for an actor with an `acct:` 
 }
 ```
 
-## Security Considerations {#security-considerations}
+# Security Considerations # {#security-considerations}
 
 The source of the `webfinger` property is important. A third party may spoof, intentionally or unintentionally, the `webfinger` property of another actor. The property should only be treated as the preferred Webfinger address for the actor if it comes from the actor `id` URL, or if it is delivered with the actor's [HTTP Signature](https://tools.ietf.org/html/draft-cavage-http-signatures-10) via the ActivityPub protocol.
 
-## References {#references}
+# References # {#references}
 
 - [Webfinger] Brad Fitzpatrick, [WebFinger](https://tools.ietf.org/html/rfc7033), 2013
 - [ActivityPub] Christine Lemmer Webber, Jessica Tallon, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
@@ -149,7 +153,7 @@ The source of the `webfinger` property is important. A third party may spoof, in
 - [Mastodon Webfinger], Mastodon contributors, [Webfinger - Mastodon documentation](https://docs.joinmastodon.org/spec/webfinger/), 2018
 - [HTTP Signature], Cavage, M., [HTTP Signatures](https://tools.ietf.org/html/draft-cavage-http-signatures-10), 2017
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -158,7 +162,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 

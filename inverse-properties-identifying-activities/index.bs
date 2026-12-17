@@ -18,7 +18,11 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Motivation {#motivation}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Motivation # {#motivation}
 
 ActivityPub objects are affected by activities. ActivityPub activities, a subset of ActivityPub object, are affected by other activities. ActivityPub collections also are affected by activities as the `target` property.
 
@@ -39,7 +43,7 @@ This specification covers all the `Activity` types identified in [ActivityPub](h
 - `Follow`: This information is partly provided by the [followers](https://www.w3.org/TR/activitypub/#followers) property, although it only includes the `actor` from the `Follow` activity, not the activity itself.
 - `Block`: This activity type should not be delivered to the blocked actor, so it wouldn't be available for an inverse property.
 
-### User stories {#user-stories}
+## User stories ## {#user-stories}
 
 - As an Activity Streams consumer, I want to know the Create activity for an object, so I can see metadata about the creation such as the `instrument`.
 - As an Activity Streams consumer, I want to know the Update activities for an object, so I can make a change history of the object.
@@ -51,7 +55,7 @@ This specification covers all the `Activity` types identified in [ActivityPub](h
 - As an Activity Streams consumer, I want to know the Add activities for a collection, so that I can see who added which items to it and when.
 - As an Activity Streams consumer, I want to know the Remove activities for a collection, so that I can see who removed which items from it and when.
 
-## Context {#context}
+# Context # {#context}
 
 The context document for the terms defined in this specification is at `https://w3id.org/fep/7bad`. Its contents are as follows:
 
@@ -104,11 +108,11 @@ The context document for the terms defined in this specification is at `https://
 
 Note that each term is defined as its own `@id`. If they were defined as the `@reverse` of `object`, re-compacting an expanded document would lose the context of which term to use.
 
-## Terms {#terms}
+# Terms # {#terms}
 
 <span id="createActivity"></span>
 
-### createActivity {#createactivity}
+## createActivity ## {#createactivity}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#createActivity">https://w3id.org/fep/7bad#createActivity</a>
 - **Domain**: [Object](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-object)
@@ -119,7 +123,7 @@ This property identifies the `Create` activity that describes the creation of th
 
 <span id="updateActivity"></span>
 
-### updateActivity {#updateactivity}
+## updateActivity ## {#updateactivity}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#updateActivity">https://w3id.org/fep/7bad#updateActivity</a>
 - **Domain**: [Object](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-object)
@@ -132,7 +136,7 @@ Note that this is a multi-valued property; a single value for this property will
 
 <span id="deleteActivity"></span>
 
-### deleteActivity {#deleteactivity}
+## deleteActivity ## {#deleteactivity}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#deleteActivity">https://w3id.org/fep/7bad#deleteActivity</a>
 - **Domain**: [Object](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-object)
@@ -143,7 +147,7 @@ This property identifies the `Delete` activity that describes the deletion of th
 
 <span id="addActivity"></span>
 
-### addActivity {#addactivity}
+## addActivity ## {#addactivity}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#addActivity">https://w3id.org/fep/7bad#addActivity</a>
 - **Domain**: [Object](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-object)
@@ -154,7 +158,7 @@ This property identifies the `Add` activities that describes the addition of thi
 
 <span id="removeActivity"></span>
 
-### removeActivity {#removeactivity}
+## removeActivity ## {#removeactivity}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#removeActivity">https://w3id.org/fep/7bad#removeActivity</a>
 - **Domain**: [Object](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-object)
@@ -165,7 +169,7 @@ This property identifies the `Remove` activities that describes the removal of t
 
 <span id="acceptActivity"></span>
 
-### acceptActivity {#acceptactivity}
+## acceptActivity ## {#acceptactivity}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#acceptActivity">https://w3id.org/fep/7bad#acceptActivity</a>
 - **Domain**: [Object](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-object)
@@ -180,7 +184,7 @@ The property should only have a single value when the object is a `Follow` activ
 
 <span id="rejectActivity"></span>
 
-### rejectActivity {#rejectactivity}
+## rejectActivity ## {#rejectactivity}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#rejectActivity">https://w3id.org/fep/7bad#rejectActivity</a>
 - **Domain**: [Object](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-object)
@@ -195,7 +199,7 @@ The property should only have a single value when the object is a `Follow` activ
 
 <span id="undoActivity"></span>
 
-### undoActivity {#undoactivity}
+## undoActivity ## {#undoactivity}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#undoActivity">https://w3id.org/fep/7bad#undoActivity</a>
 - **Domain**: [Activity](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-activity)
@@ -206,7 +210,7 @@ This property identifies the `Undo` activity that describes the undoing of the a
 
 <span id="addActivityAsTarget"></span>
 
-### addActivityAsTarget {#addactivityastarget}
+## addActivityAsTarget ## {#addactivityastarget}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#addActivityAsTarget">https://w3id.org/fep/7bad#addActivityAsTarget</a>
 - **Domain**: [Collection](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-collection)
@@ -219,7 +223,7 @@ The domain includes sub-types of `Collection`, such as `OrderedCollection`.
 
 <span id="removeActivityAsTarget"></span>
 
-### removeActivityAsTarget {#removeactivityastarget}
+## removeActivityAsTarget ## {#removeactivityastarget}
 
 - **URI**: <a href="https://w3id.org/fep/7bad#removeActivityAsTarget">https://w3id.org/fep/7bad#removeActivityAsTarget</a>
 - **Domain**: [Collection](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-collection)
@@ -230,9 +234,9 @@ This property identifies the `Remove` activities that describe removing objects 
 
 The domain includes sub-types of `Collection`, such as `OrderedCollection`.
 
-## Examples {#examples}
+# Examples # {#examples}
 
-### Object lifecycle {#object-lifecycle}
+## Object lifecycle ## {#object-lifecycle}
 
 This `Note` was created, updated twice, and then deleted.
 
@@ -256,7 +260,7 @@ This `Note` was created, updated twice, and then deleted.
 }
 ```
 
-### Collection management {#collection-management}
+## Collection management ## {#collection-management}
 
 This `Event` was added to three collections and removed from one.
 
@@ -306,7 +310,7 @@ This `OrderedCollection` had three items added to it and two removed from it. It
 }
 ```
 
-### Following {#following}
+## Following ## {#following}
 
 This `Follow` activity was accepted by the `object`.
 
@@ -348,7 +352,7 @@ This `Follow` activity was rejected by the `object`.
 }
 ```
 
-### Undoing {#undoing}
+## Undoing ## {#undoing}
 
 This `Like` activity was undone by the `actor`.
 
@@ -370,7 +374,7 @@ This `Like` activity was undone by the `actor`.
 }
 ```
 
-## Security considerations {#security-considerations}
+# Security considerations # {#security-considerations}
 
 These inverse properties declare a two-way relationship with an activity that may not be supported by the activity's own properties. This can be used to spoof authorship or responsibility for activity.
 
@@ -380,13 +384,13 @@ Consumers should also verify that the `type` of the dereferenced activity matche
 
 Consumers may also use trust heuristics, such as same-origin policy, to trust the validity of an inverse property without dereferencing the value.
 
-## Privacy considerations {#privacy-considerations}
+# Privacy considerations # {#privacy-considerations}
 
 Some of these properties may reveal information about social interactions that are otherwise inaccessible. For example, if Amanda added Bill to her "Friends" collection, and later removed him from that collection, the former relationship may be discoverable through `addActivityAsTarget` and `removeActivityAsTarget`.
 
 Publishers should consider privacy considerations when presenting these properties to consumers. Publishers may filter these properties or their values based on the requester.
 
-## References {#references}
+# References # {#references}
 
 - Christine Lemmer-Webber, Jessica Tallon, Erin Shepherd, Amy Guy, Evan Prodromou, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
 - James M Snell, Evan Prodromou, [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/), 2017
@@ -394,7 +398,7 @@ Publishers should consider privacy considerations when presenting these properti
 - a, [FEP-bad1: Object history collection](https://w3id.org/fep/bad1)
 
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -403,7 +407,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 
@@ -411,6 +415,6 @@ CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
 
 To the extent possible under law, the authors of this Fediverse Enhancement Proposal have waived all copyright and related or neighboring rights to this work.
 
-## Supporting files {#supporting-files}
+# Supporting files # {#supporting-files}
 
 - [fep-7bad.jsonld](fep-7bad.jsonld)

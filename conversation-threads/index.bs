@@ -18,7 +18,11 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Motivation {#motivation}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Motivation # {#motivation}
 
 Threaded conversations are a common data structure for social software. This is defined as a tree with the **original post** at its root, replies to that post as child nodes, all replies to those replies as their children, and so on recursively.
 
@@ -32,7 +36,7 @@ This FEP defines an extension property, `thread`, that can be used to identify t
 
 [ActivityPub](https://www.w3.org/TR/activitypub/) is the primary use case for Activity Streams 2.0, but not the only one. Where specific processing requirements of ActivityPub implementations are made, they are specifically noted. General processing hints for other use cases are also provided.
 
-### User stories {#user-stories}
+## User stories ## {#user-stories}
 
 These are some user stories for threading in conversations.
 
@@ -46,7 +50,7 @@ These are some user stories for threading in conversations.
 8. *As a user, I want to branch a reply into its own conversation thread, so I can have a separate conversation about a sub-topic.* This is common in forums and other threaded discussion software.
 9. *As a user, I want to graft part of a conversation thread into another thread, so I can consolidate related conversations.* This is common in forums and other threaded discussion software.
 
-## Context {#context}
+# Context # {#context}
 
 The context URL for this FEP is `https://purl.archive.org/socialweb/thread`.
 
@@ -67,11 +71,11 @@ The context is as follows:
 }
 ```
 
-## Terms {#terms}
+# Terms # {#terms}
 
 The context defines two properties.
 
-### `thread` {#thread}
+## `thread` ## {#thread}
 
 The `thread` property is an `OrderedCollection` that contains all of the objects in the conversation thread. The collection is ordered in reverse chronological order, with the most recent object first.
 
@@ -82,7 +86,7 @@ The `thread` property extends the `context` property from the Activity Vocabular
 
 The `thread` property does not replace the `replies` property of an object. `replies` contains the possibly curated collection of direct replies to the object; `thread` contains the full conversation tree, up- and down-thread.
 
-### `root` {#root}
+## `root` ## {#root}
 
 The `root` property is an `Object` that is the original post of the conversation thread. The `root` property is usually the last (earliest) object in the `thread` collection.
 
@@ -90,29 +94,29 @@ This property gives an easy way for a consumer to find the root post of the thre
 
 Note that `thread` and `root` are partially inverse properties. The `thread` property of the `root` property of a collection SHOULD contain the `id` of the `thread` collection. However, the `root` property of the `thread` property of an object MAY not contain the object's `id`, because the object is in the thread, but is not the root.
 
-## Behavioral specification {#behavioral-specification}
+# Behavioral specification # {#behavioral-specification}
 
 This covers recommended behavior for processors that implement the `thread` property.
 
-### Original posts {#original-posts}
+## Original posts ## {#original-posts}
 
 When a publisher creates a new content object that is not a reply to any others, it should include a new, unique collection as its `thread` property. The collection should contain only the new object. The thread collection should be addressed to all the same addressees as the original object.
 
-### Replies in the thread {#replies-in-the-thread}
+## Replies in the thread ## {#replies-in-the-thread}
 
 When a publisher is creating a new content object with an `inReplyTo` property, the publisher SHOULD use the `thread` property of the object being replied to as the `thread` property of the new object. The addressees of the new object should include the creator of the original post, identified by the `attributedTo` property of the original post or the `attributedTo` property of the thread collection.
 
 Replies can be created to multiple other objects; the `inReplyTo` property can be an array. The `thread` property can also be an array, with more or fewer values than the `inReplyTo`. Each `thread` property should correspond to the `thread` property of an object in the `inReplyTo` array.
 
-### Branching {#branching}
+## Branching ## {#branching}
 
 To branch a content object into its own conversation thread, the publisher should create an `Announce` activity that includes the new object as the `object` property. The `Announce` activity should have a new, unique `thread` property. The `Announce` activity can include a `content` property.
 
-### Grafting {#grafting}
+## Grafting ## {#grafting}
 
 To graft a content object into a different thread than the ones it is already part of, the publisher should create an `Announce` activity that includes the new object as the `object` property. The `Announce` activity should have the `thread` property of the new thread, and an `inReplyTo` property that matches one of the objects in the thread. The `Announce` activity can include a `content` property.
 
-### Thread maintenance {#thread-maintenance}
+## Thread maintenance ## {#thread-maintenance}
 
 As with the `replies` property, the processor implementing the original post of a thread SHOULD maintain the `thread` collection by adding new objects to the collection as they are received.
 
@@ -130,9 +134,9 @@ The tree structure of the thread should be maintained; every object in the threa
 
 The `replies` property of objects in the thread collection MAY be maintained by other processors. Curation of the `replies` collections or of the `thread` collection may mean that objects may be omitted from one collection or the other. However, the `replies` collection of the original post SHOULD be a subset of the `thread` collection.
 
-## Examples {#examples}
+# Examples # {#examples}
 
-### Example 1 {#example-1}
+## Example 1 ## {#example-1}
 
 An example of a `Note` object with a `thread` property:
 
@@ -155,7 +159,7 @@ An example of a `Note` object with a `thread` property:
 }
 ```
 
-### Example 2 {#example-2}
+## Example 2 ## {#example-2}
 
 An example of an `Image` object with a `thread` property. The `Image` is a root or original post with no `inReplyTo` property:
 
@@ -215,7 +219,7 @@ An example of an `Image` object with a `thread` property. The `Image` is a root 
 
 Note that not all objects in the `thread` collection need to be addressed to the same audience. The audience of the `thread` collection is the audience of the original post.
 
-### Example 3 {#example-3}
+## Example 3 ## {#example-3}
 
 This is a `Note` object that is a reply to two different objects, and thus is part of two different threads.
 
@@ -240,7 +244,7 @@ This is a `Note` object that is a reply to two different objects, and thus is pa
 }
 ```
 
-### Example 4 {#example-4}
+## Example 4 ## {#example-4}
 
 Objects in a thread that have been deleted by their author can be represented in the `thread` collection with a `Tombstone` object.
 
@@ -275,7 +279,7 @@ Objects in a thread that have been deleted by their author can be represented in
 }
 ```
 
-### Example 5 {#example-5}
+## Example 5 ## {#example-5}
 
 The `thread` collection can be paged, as with other collections.
 
@@ -301,7 +305,7 @@ The `thread` collection can be paged, as with other collections.
 }
 ```
 
-### Example 6 {#example-6}
+## Example 6 ## {#example-6}
 
 The `root` property can be used to identify the original post of a thread.
 
@@ -320,7 +324,7 @@ The `root` property can be used to identify the original post of a thread.
 }
 ```
 
-### Example 7 {#example-7}
+## Example 7 ## {#example-7}
 
 To branch an object to a new conversation, an `Announce` activity is used.
 
@@ -348,7 +352,7 @@ To branch an object to a new conversation, an `Announce` activity is used.
 }
 ```
 
-### Example 8 {#example-8}
+## Example 8 ## {#example-8}
 
 To graft an object to an existing conversation, an `Announce` activity is used.
 
@@ -377,24 +381,24 @@ To graft an object to an existing conversation, an `Announce` activity is used.
 }
 ```
 
-## Security Considerations {#security-considerations}
+# Security Considerations # {#security-considerations}
 
 Not all objects in the `thread` collection may be addressed to the same audience. Representations of the collection SHOULD NOT include the `content` property or other sensitive information from objects in the collection that are not addressed to the recipient of the representation.
 
 In [ActivityPub](https://www.w3.org/TR/activitypub/), the `orderedItems` property of the `thread` collection MAY be filtered for the recipient of the representation.
 
-## Previous work {#previous-work}
+# Previous work # {#previous-work}
 
 The `ostatus:conversation` property is used in Mastodon and elsewhere to identify the thread of an object, but it is not necessarily dereferenceable.
 
 Some implementations of ActivityPub use the `context` property to represent the thread of an object. This FEP provides a more specific property, which frees up the "intentionally vague" `context` property for other uses. It also avoids the confusing clash with the `@context` property of JSON-LD.
 
-## References {#references}
+# References # {#references}
 
 - Christine Lemmer Webber, Jessica Tallon, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
 
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -403,7 +407,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 

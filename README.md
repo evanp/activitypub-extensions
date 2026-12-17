@@ -33,20 +33,26 @@ HTML is built by GitHub Actions and is not checked into the source branch.
 
 ## Building and publishing
 
-The publication workflow uses [w3c/spec-prod](https://w3c.github.io/spec-prod/) to
-build and validate every Bikeshed source on pull requests and pushes to `main`.
-On a push to `main`, GitHub's Pages actions deploy the combined site after all
-specifications pass validation. GitHub Pages must use **GitHub Actions** as its
-publishing source. No personal access token is required by the workflow.
+The publication workflow runs Bikeshed 9.0.0 directly with
+[uv](https://docs.astral.sh/uv/) on pull requests and pushes to `main`.
+It rebuilds every specification. On a push to `main`, GitHub's Pages actions
+deploy the combined site after the build succeeds. GitHub Pages
+must use **GitHub Actions** as its publishing source. No personal access token
+is required by the workflow.
 
-For local editing, [install Bikeshed](https://speced.github.io/bikeshed/#installing),
-change to a specification's directory, and run `bikeshed --die-on=warning spec`.
-This writes `index.html` alongside `index.bs`. Use the same Bikeshed major
-version as `spec-prod` when checking compatibility.
+For local editing, change to a specification's directory and run
+`uvx --from bikeshed==9.0.0 bikeshed --no-config --no-update --die-on=warning spec`.
+This writes `index.html` alongside `index.bs` using the same Bikeshed release
+and bundled reference data as CI.
+
+Bikeshed maps one leading `#` to an HTML `h2`, so main sections use
+`# Section # {#section}` and subsections use `## Subsection ## {#subsection}`.
+The explicit closing hashes keep heading IDs compatible with older Bikeshed
+versions. The existing `Status Text` is displayed in a publication notice.
 
 The workflow discovers every `*/index.bs` source automatically. When adding a
-specification, add a row to the root landing page. Link supporting files from
-the document so `spec-prod` includes them in the published site.
+specification, add a row to the root landing page. Supporting files are copied
+from each specification's directory alongside its generated HTML.
 
 ## License
 

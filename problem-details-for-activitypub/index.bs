@@ -18,7 +18,11 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Introduction {#introduction}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Introduction # {#introduction}
 
 ActivityPub is the W3C standard for federated social networking. It describes a standard RESTful API for social applications that allows people to create and share social content like text, images, audio and video, as well as react to social content and build a social graph of connections between people. ActivityPub also includes a standard protocol for federating social content between servers, so that people on different social platforms can interact with each other.
 
@@ -30,7 +34,7 @@ Unlike most ActivityPub-related formats, Problem Details is not based on [JSON-L
 
 This document describes a number of specific error types that are relevant to ActivityPub and provides guidance on how to use the Problem Details for HTTP APIs format with ActivityPub.
 
-## Motivating use cases {#motivating-use-cases}
+# Motivating use cases # {#motivating-use-cases}
 
 - As an ActivityPub API client developer, I want a machine-readable description of an error from the server, so that I can provide actionable and localised error messages to the user.
 - As an ActivityPub API client developer, I want to know why a request failed, so that I can provide a more robust experience by recovering and retrying.
@@ -39,7 +43,7 @@ This document describes a number of specific error types that are relevant to Ac
 - As a federating ActivityPub server developer, I want to know the reason for an erroneous request, so that I can save resources by not retrying.
 - As a federating ActivityPub server developer, I want clear and explicit error messages while I am debugging my code, so I can change my application to work correctly with the remote server software.
 
-## Using Problem Details {#using-problem-details}
+# Using Problem Details # {#using-problem-details}
 
 When reporting a problem in response to one of the ActivityPub operations below, servers SHOULD return a [Problem Details JSON Object](https://www.rfc-editor.org/rfc/rfc9457.html#name-the-problem-details-json-ob) in the response body.
 
@@ -60,13 +64,13 @@ The response media type SHOULD be `application/problem+json`.
 
 Servers SHOULD use a problem type defined in [Problem types for ActivityPub](#problem-types-for-activitypub) when one applies. The `about:blank` type defined in [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) MAY be used for problems that do not have a more specific type. Other types registered in the [IANA Problem Type Registry](https://www.iana.org/assignments/problem-types/problem-types.xhtml) MAY be used for specific problems.
 
-## Problem types for ActivityPub {#problem-types-for-activitypub}
+# Problem types for ActivityPub # {#problem-types-for-activitypub}
 
 Problem types in this vocabulary use the `https://w3id.org/fep/c180` prefix.
 
 Each of the following problem types lists the applicability of the problem (per the list of request types above), the type URI, the title of the problem, the HTTP status code that SHOULD be used, and additional fields that MAY be included in the response.
 
-### Unsupported type {#unsupported-type}
+## Unsupported type ## {#unsupported-type}
 
 - applicability: inbox, outbox, sharedInbox, media upload
 - type: `https://w3id.org/fep/c180#unsupported-type`
@@ -86,7 +90,7 @@ Similarly, an `Undo` activity with a `Note` as its `object` can elicit this prob
 
 Actors in ActivityPub are identified by their `inbox` and `outbox` properties, not by their `type`. If an activity cannot be processed because its object is not an actor, the server should return a Problem Details document with the [Not an actor](#not-an-actor) type instead of `Unsupported type`.
 
-### Object does not exist {#object-does-not-exist}
+## Object does not exist ## {#object-does-not-exist}
 
 - applicability: inbox, outbox, sharedInbox, media upload
 - type: `https://w3id.org/fep/c180#object-does-not-exist`
@@ -101,7 +105,7 @@ This problem type is distinct from an endpoint returning a 404 Not Found status 
 
 Use the [Actor not authorized](#actor-not-authorized) problem type if the object exists but the actor cannot interact with it.
 
-### Duplicate delivery {#duplicate-delivery}
+## Duplicate delivery ## {#duplicate-delivery}
 
 - applicability: inbox, sharedInbox
 - type: `https://w3id.org/fep/c180#duplicate-delivery`
@@ -115,7 +119,7 @@ The activity has already been delivered to the `inbox` or to all accounts using 
 Note that this is different from [Redundant activity](#redundant-activity). Duplicate delivery is when the same activity is delivered multiple times. Redundant activity is when two different activities that
 do the same thing are received.
 
-### Redundant activity {#redundant-activity}
+## Redundant activity ## {#redundant-activity}
 
 - applicability: inbox, outbox, sharedInbox, media upload
 - type: `https://w3id.org/fep/c180#redundant-activity`
@@ -130,7 +134,7 @@ Activity types that are often treated as idempotent and can only be processed on
 
 Note that this is different from [Duplicate delivery](#duplicate-delivery). Redundant activity is when two different activities that do the same thing are received.  Duplicate delivery is when the same activity is delivered multiple times.
 
-### Pending approval {#pending-approval}
+## Pending approval ## {#pending-approval}
 
 - applicability: inbox, outbox, sharedInbox, media upload
 - type: `https://w3id.org/fep/c180#approval-required`
@@ -147,7 +151,7 @@ As another example, a `Create` activity whose `object` has an `inReplyTo` proper
 
 This problem type would be used for activities that are manually approved, not automatically approved.
 
-### Not an actor {#not-an-actor}
+## Not an actor ## {#not-an-actor}
 
 - applicability: inbox, outbox, sharedInbox, media upload
 - type: `https://w3id.org/fep/c180#not-an-actor`
@@ -160,7 +164,7 @@ The activity refers to an object in one of its properties, such as `object`, `ac
 
 For example, a server would respond to a `Follow` activity with an `object` property that refers to a `OrderedCollectionPage` with this problem type. A server would respond to a `Block` activity with a `Note` as the `object`, when that note is not an actor, with this problem type.
 
-### Principal-actor mismatch {#principal-actor-mismatch}
+## Principal-actor mismatch ## {#principal-actor-mismatch}
 
 - applicability: inbox, outbox, sharedInbox, media upload
 - type: `https://w3id.org/fep/c180#principal-actor-mismatch`
@@ -176,7 +180,7 @@ For example, the authenticated user is trying to send a `Follow` activity to ano
 
 It can be valid for the `actor` property of an activity to differ from the authenticated user; for example, with [inbox forwarding](https://www.w3.org/TR/activitypub/#inbox-forwarding).
 
-### Actor not authorized {#actor-not-authorized}
+## Actor not authorized ## {#actor-not-authorized}
 
 - applicability: inbox, outbox, sharedInbox, media upload
 - type: `https://w3id.org/fep/c180#actor-not-authorized`
@@ -203,7 +207,7 @@ The `resource` additional field identifies the affected object or collection. Fo
 
 Note that this type is distinct from [Principal not authorized](#principal-not-authorized), which indicates that the authenticated user is not authorized to perform the activity.
 
-### Principal not authorized {#principal-not-authorized}
+## Principal not authorized ## {#principal-not-authorized}
 
 - applicability: inbox, outbox, sharedInbox, media upload, proxy, get
 - type: `https://w3id.org/fep/c180#principal-not-authorized`
@@ -219,7 +223,7 @@ It can also be used to indicate that the authenticated user is not authorized to
 
 This type is distinct from [actor not authorized](#actor-not-authorized). This type should only be used when the principal and the actor are distinct, or when there is no actor (such as with GET requests).
 
-### Client not authorized {#client-not-authorized}
+## Client not authorized ## {#client-not-authorized}
 
 - applicability: outbox, media upload, proxy, get
 - type: `https://w3id.org/fep/c180#client-not-authorized`
@@ -238,7 +242,7 @@ This error type implies, but does not promise, that the security principal would
 
 This problem type is primarily for the ActivityPub API, between a client and a server. In the case of the federation protocol, where the principal is closely tied to the platform that is sending the activity, there may not be a meaningful way for the principal to interact without the client (in this case, their server).
 
-### Unsupported media type {#unsupported-media-type}
+## Unsupported media type ## {#unsupported-media-type}
 
 - applicability: media upload
 - type: `https://w3id.org/fep/c180#unsupported-media-type`
@@ -250,7 +254,7 @@ This problem type is primarily for the ActivityPub API, between a client and a s
 
 The media type of the uploaded file is not supported by the server.
 
-### Media too large {#media-too-large}
+## Media too large ## {#media-too-large}
 
 - applicability: media upload
 - type: `https://w3id.org/fep/c180#media-too-large`
@@ -263,7 +267,7 @@ The media type of the uploaded file is not supported by the server.
 
 The uploaded file is too large to be processed by the server.
 
-### No applicable addressees {#no-applicable-addressees}
+## No applicable addressees ## {#no-applicable-addressees}
 
 - applicability: inbox, sharedInbox
 - type: `https://w3id.org/fep/c180#no-applicable-addressees`
@@ -274,7 +278,7 @@ The activity does not have any addressees that are applicable to the server. Thi
 
 Another case is where the addressees are [Collections](https://www.w3.org/TR/activitystreams-core#collections), and no actor in the collection has an inbox on the server. For example, an activity might be addressed to the actor's [followers](https://www.w3.org/TR/activitypub#followers) collection, but none of the followers have inboxes on the server.
 
-### Rate limit exceeded {#rate-limit-exceeded}
+## Rate limit exceeded ## {#rate-limit-exceeded}
 
 - applicability: outbox, media upload, get, proxy, inbox, sharedInbox
 - type: `https://w3id.org/fep/c180#rate-limit-exceeded`
@@ -285,7 +289,7 @@ The client or the security principal has exceeded the rate limit for the given a
 
 This problem type is primarily applicable to the ActivityPub API, between a client and a server. It is unusual for a server to rate limit incoming activities over the federation protocol.
 
-### Not a member {#not-a-member}
+## Not a member ## {#not-a-member}
 
 - applicability: outbox, inbox, sharedInbox
 - type: `https://w3id.org/fep/c180#not-a-member`
@@ -299,7 +303,7 @@ The type of the posted activity requires an object that is a member of a collect
 
 For example, a `Remove` activity could refer to an ActivityPub object in its `object` property that is not a member of the collection in the `target` property.
 
-### Missing activity properties {#missing-activity-properties}
+## Missing activity properties ## {#missing-activity-properties}
 
 - applicability: outbox, inbox, sharedInbox
 - type: `https://w3id.org/fep/c180#missing-activity-properties`
@@ -312,18 +316,18 @@ The properties in the `uris` additional field are required for this type of acti
 
 The `actor` and `id` properties are required for most activity types. The `object` property is required for most activity types; the `target` property is required for `Add` and `Remove`.
 
-## Privacy considerations {#privacy-considerations}
+# Privacy considerations # {#privacy-considerations}
 
 Some of the problem types in this document may reveal information about the server's internal state, such as the existence of an object, the relationship of an object to an actor, or a relationship between actors. Servers should be careful to avoid revealing sensitive information in error messages.
 
-## References {#references}
+# References # {#references}
 
 - Christine Lemmer Webber, Jessica Tallon, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
 - Christine Lemmer Webber, Amy Guy, et al., [Media Upload](https://www.w3.org/wiki/SocialCG/ActivityPub/MediaUpload), 2018
 - M. Nottingham, E. Wilde, S. Dalal, [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html), 2023
 
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -332,7 +336,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 

@@ -18,7 +18,11 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Motivation {#motivation}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Motivation # {#motivation}
 
 The [Activity Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/) defines a number of important collection properties for organizing reactions to an object. [ActivityPub](https://www.w3.org/TR/activitypub/) augments these with additional properties that specify the activity streams and social graph for actors.
 
@@ -60,12 +64,12 @@ This representation, on the other hand, is redundant, since the collection is re
 }
 ```
 
-### User stories {#user-stories}
+## User stories ## {#user-stories}
 
 - As an ActivityPub user, I want to confirm that a collection referred to in the property of an object is actually intended for use with that property, to prevent spoofing.
 - As an ActivityPub developer, I want to know that a collection is intended for a particular use, so that I can use it correctly in my application.
 
-## Specification {#specification}
+# Specification # {#specification}
 
 The following terms are defined in this vocabulary extension.
 
@@ -100,7 +104,7 @@ The examples in the following sections refer to the following example object:
 }
 ```
 
-### likesOf {#likesof}
+## likesOf ## {#likesof}
 
 - URI: `https://w3id.org/fep/5711#likesOf`
 - Domain: `as:Collection`
@@ -123,7 +127,7 @@ Example:
 }
 ```
 
-### sharesOf {#sharesof}
+## sharesOf ## {#sharesof}
 
 - URI: `https://w3id.org/fep/5711#sharesOf`
 - Domain: `as:Collection`
@@ -146,7 +150,7 @@ Example:
 }
 ```
 
-### repliesOf {#repliesof}
+## repliesOf ## {#repliesof}
 
 - URI: `https://w3id.org/fep/5711#repliesOf`
 - Domain: `as:Collection`
@@ -169,7 +173,7 @@ Example:
 }
 ```
 
-### inboxOf {#inboxof}
+## inboxOf ## {#inboxof}
 
 - URI: `https://w3id.org/fep/5711#inboxOf`
 - Domain: `as:Collection`
@@ -192,7 +196,7 @@ Example:
 }
 ```
 
-### outboxOf {#outboxof}
+## outboxOf ## {#outboxof}
 
 - URI: `https://w3id.org/fep/5711#outboxOf`
 - Domain: `as:Collection`
@@ -215,7 +219,7 @@ Example:
 }
 ```
 
-### followersOf {#followersof}
+## followersOf ## {#followersof}
 
 - URI: `https://w3id.org/fep/5711#followersOf`
 - Domain: `as:Collection`
@@ -238,7 +242,7 @@ Example:
 }
 ```
 
-### followingOf {#followingof}
+## followingOf ## {#followingof}
 
 - URI: `https://w3id.org/fep/5711#followingOf`
 - Domain: `as:Collection`
@@ -261,7 +265,7 @@ Example:
 }
 ```
 
-### likedOf {#likedof}
+## likedOf ## {#likedof}
 
 - URI: `https://w3id.org/fep/5711#likedOf`
 - Domain: `as:Collection`
@@ -284,26 +288,26 @@ Example:
 }
 ```
 
-## Implementation notes {#implementation-notes}
+# Implementation notes # {#implementation-notes}
 
 There should be only one inverse relationship property for a collection. There are conceivable structures where the `replies` collection of an object is also the `liked` collection of an actor, but these are rare.
 
 All of these properties are functional, meaning that there is only one value for each collection.
 
-## Security considerations {#security-considerations}
+# Security considerations # {#security-considerations}
 
 Claims made by these properties should be verified by retrieving the referenced object or actor and checking the appropriate property. For example, if a server claims that a collection is the `shares` property of an object using the `sharesOf` property, the consumer should retrieve the referenced object and check that the `shares` property references the same collection.
 
 Use of these inverse properties can help prevent spoofing of collections, but they do not provide verification of the contents of the collection. For example, a collection that uses the
 `likesOf` property to claim that it is the `likes` collection of a video, and which is in turn referenced by the video, may still contain `Like` activities that are not actually likes of the video.
 
-## References {#references}
+# References # {#references}
 
 - James Snell, Evan Prodromou, [Activity Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/), 2018
 - Christine Lemmer Webber, Jessica Tallon, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
 
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -312,7 +316,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 
@@ -320,6 +324,6 @@ CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
 
 To the extent possible under law, the authors of this Fediverse Enhancement Proposal have waived all copyright and related or neighboring rights to this work.
 
-## Supporting files {#supporting-files}
+# Supporting files # {#supporting-files}
 
 - [fep-5711.jsonld](fep-5711.jsonld)

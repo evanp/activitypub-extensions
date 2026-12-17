@@ -18,7 +18,11 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Motivation {#motivation}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Motivation # {#motivation}
 
 [ActivityPub](https://www.w3.org/TR/activitypub/) represents a directed social graph with `followers` and `following` properties on actors. To initiate a relationship, a `Follow` activity is sent from the potential follower to the followed actor, who can `Accept` or `Reject` it.
 
@@ -32,7 +36,7 @@ Because the full activity data is needed to `Accept`, `Reject` or `Undo`, these 
 
 Note that this extension is primarily useful for clients and servers that implement the ActivityPub API. Furthermore, it is primarily useful for actors that manually approve followers. The [manuallyApprovesFollowers](https://swicg.github.io/miscellany#manuallyApprovesFollowers) property in the [ActivityPub Miscellaneous Terms](https://swicg.github.io/miscellany/) can be used to indicate that an actor manually approves followers.
 
-## Context {#context}
+# Context # {#context}
 
 The context document for this ActivityPub extension is at `https://purl.archive.org/socialweb/pending`. Its contents are as follows:
 
@@ -60,7 +64,7 @@ The context document for this ActivityPub extension is at `https://purl.archive.
 }
 ```
 
-### Semantic versioning {#semantic-versioning}
+## Semantic versioning ## {#semantic-versioning}
 
 For compatibility, the context document for this extension has aliases using [semantic versioning](https://semver.org/).
 
@@ -71,11 +75,11 @@ For compatibility, the context document for this extension has aliases using [se
 
 All terms in the context document use the same namespace, `https://purl.archive.org/socialweb/pending#`.
 
-## Properties {#properties}
+# Properties # {#properties}
 
 As with other ActivityPub properties, the values of these properties can be included by a reference URL, or by an [embedded node object](https://www.w3.org/TR/json-ld11/#embedding).
 
-### `pendingFollowers` {#pendingfollowers}
+## `pendingFollowers` ## {#pendingfollowers}
 
 <table>
   <tbody>
@@ -87,7 +91,7 @@ As with other ActivityPub properties, the values of these properties can be incl
   </tbody>
 </table>
 
-### `pendingFollowing` {#pendingfollowing}
+## `pendingFollowing` ## {#pendingfollowing}
 
 <table>
   <tbody>
@@ -99,7 +103,7 @@ As with other ActivityPub properties, the values of these properties can be incl
   </tbody>
 </table>
 
-### `pendingFollowersOf` {#pendingfollowersof}
+## `pendingFollowersOf` ## {#pendingfollowersof}
 
 <table>
   <tbody>
@@ -111,7 +115,7 @@ As with other ActivityPub properties, the values of these properties can be incl
   </tbody>
 </table>
 
-### `pendingFollowingOf` {#pendingfollowingof}
+## `pendingFollowingOf` ## {#pendingfollowingof}
 
 <table>
   <tbody>
@@ -123,11 +127,11 @@ As with other ActivityPub properties, the values of these properties can be incl
   </tbody>
 </table>
 
-## Examples {#examples}
+# Examples # {#examples}
 
 A publisher can include the `pendingFollowers` and `pendingFollowing` collection in the properties of an actor.
 
-### Actor with `pendingFollowers` and `pendingFollowing` {#actor-with-pendingfollowers-and-pendingfollowing}
+## Actor with `pendingFollowers` and `pendingFollowing` ## {#actor-with-pendingfollowers-and-pendingfollowing}
 
 ```json
 {
@@ -157,7 +161,7 @@ A publisher can include the `pendingFollowers` and `pendingFollowing` collection
 
 Notice that the `pendingFollowers` property is a URL, while the `pendingFollowing` property is an embedded object with useful additional properties.
 
-### `pendingFollowers` collection {#pendingfollowers-collection}
+## `pendingFollowers` collection ## {#pendingfollowers-collection}
 
 Retrieving the `pendingFollowers` collection shows incoming follow requests
 for this actor.
@@ -207,7 +211,7 @@ for this actor.
 
 Note that the second, earlier `Follow` activity has a custom `type` property. Note also that the `object` of the `Follow` activities, which will be the same for every activity, is elided for clarity and space.
 
-### `pendingFollowing` collection {#pendingfollowing-collection}
+## `pendingFollowing` collection ## {#pendingfollowing-collection}
 
 ```json
 {
@@ -256,7 +260,7 @@ Note that the second, earlier `Follow` activity has a custom `type` property. No
 
 Note that the first `Follow` activity has a custom `type` property. Also note that even though the collection's type is `Collection` and the items property is `items`, the activities still must be in reverse chronological order.
 
-## Processing requirements {#processing-requirements}
+# Processing requirements # {#processing-requirements}
 
 An actor that manually approves followers SHOULD include the `manuallyApprovesFollowers` property in their actor object, with a value of `true`. This indicates that the actor will review and approve or reject incoming follow requests.
 
@@ -276,7 +280,7 @@ The following [Harel statechart](https://www.sciencedirect.com/science/article/p
 
 <img src="./Follow-State-Diagram.drawio.png" alt="Pending Followers and Following Statechart">
 
-## Security considerations {#security-considerations}
+# Security considerations # {#security-considerations}
 
 The `pendingFollowers` and `pendingFollowing` collections are sensitive information about
 an actor's social connections. For privacy, some services and actors do not share the `following` or `followers` collections. If not similarly protected, the `pendingFollowers` and `pendingFollowing` collections could be used to infer information about the actor's social connections before they are established.
@@ -285,19 +289,19 @@ Some services or actors do not forward `Reject` activities to the actor of a `Fo
 
 For these reasons, publishers SHOULD NOT make the `pendingFollowers` and `pendingFollowing` collections visible to unauthenticated users. Publishers SHOULD NOT make the `pendingFollowers` and `pendingFollowing` collections visible to authenticated users who are not the actor.
 
-## Implementations {#implementations}
+# Implementations # {#implementations}
 
 - [onepage.pub](https://github.com/evanp/onepage.pub/) is a simple ActivityPub server that implements the `pendingFollowers` and `pendingFollowing` collections.
 - [ap](https://github.com/evanp/ap) is a command-line ActivityPub client. It has commands to list and manage the `pendingFollowers` and `pendingFollowing` collections.
 
-## References {#references}
+# References # {#references}
 
 - Christine Lemmer Webber, Jessica Tallon, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
 - Evan Prodromou, [ActivityPub Miscellaneous Terms](https://swicg.github.io/miscellany/), 2023
 - Tom Preston-Werner, [Semantic Versioning 2.0.0](https://semver.org/), 2017
 
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -306,7 +310,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 
@@ -314,7 +318,7 @@ CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
 
 To the extent possible under law, the authors of this Fediverse Enhancement Proposal have waived all copyright and related or neighboring rights to this work.
 
-## Supporting files {#supporting-files}
+# Supporting files # {#supporting-files}
 
 - [Follow-State-Diagram.drawio](Follow-State-Diagram.drawio)
 - [Follow-State-Diagram.drawio.png](Follow-State-Diagram.drawio.png)

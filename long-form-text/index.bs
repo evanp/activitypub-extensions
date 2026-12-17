@@ -18,7 +18,11 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Motivation {#motivation}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Motivation # {#motivation}
 
 Blog posts, magazine articles, and forum posts are often made up of multiple paragraphs of text, sometimes with embedded images, video, audio or other media. This important content type is documented in the [Activity Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/), but this FEP provides additional guidance for publishers and consumers and collects the relevant properties in one place.
 
@@ -30,7 +34,7 @@ This document provides information for multiple protocols that use Activity Stre
 
 Because long-form text is often syndicated using [RSS 2.0](https://cyber.harvard.edu/rss/rss.html), the properties in this FEP are compared to the properties in that format where appropriate.
 
-## Type {#type}
+# Type # {#type}
 
 The [Article](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-article) type is used to represent multi-paragraph text. The Activity Streams 2.0 primer provides [guidance](https://w3.org/wiki/Activity_Streams/Primer/Article_and_Note) on when to use the `Article` type and when to use the `Note` type.
 
@@ -42,15 +46,15 @@ Forcing long-form text into a `Note` object can cause problems for consumers tha
 
 Consumers that only display short text should show the `name`, `summary` and a link to the `url` property so that users can view the full content in a web browser. As a fallback, they can use the `preview` property if it is present.
 
-## Properties {#properties}
+# Properties # {#properties}
 
-### `id` {#id}
+## `id` ## {#id}
 
 A unique identifier for the text. For ActivityPub, this should be an HTTPS URL that resolves to the object. It should be a single string, unique for all objects.
 
 This property provides the same functionality as the `guid` property in RSS 2.0.
 
-### `name` {#name}
+## `name` ## {#name}
 
 The title of the text should be in the `name` property. The property should be short enough to be displayed in a line or two on a browser interface; 75-150 characters is a good rule of thumb. Longer descriptions should be in the `summary` property.
 
@@ -58,7 +62,7 @@ The `name` property should be plain text, not HTML or other markup. In particula
 
 This property provides the same functionality as the `title` property in RSS 2.0.
 
-### `url` {#url}
+## `url` ## {#url}
 
 The location of the full text should be in the `url` property. This can be a single string, in which case it is the URL of the HTML representation of the text. It can also be a [Link](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-link) object, which can include additional metadata about the link. If it is a `Link` object, the `mediaType` should be 'text/html' and `href` property should be the URL of the HTML representation of the text.
 
@@ -66,7 +70,7 @@ The `url` property can also be an array of strings or `Link` objects or both. Mu
 
 This property provides the same functionality as the `link` property in RSS 2.0.
 
-### `summary` {#summary}
+## `summary` ## {#summary}
 
 This property provides a brief description, teaser, abstract or "lede" for the text. It should be a maximum of about 500 characters; a few sentences; or a short paragraph.
 
@@ -75,7 +79,7 @@ This property can include HTML markup. It should not include embedded media like
 This property provides the same functionality as the `description` property in RSS 2.0.
 
 
-### `attributedTo` {#attributedto}
+## `attributedTo` ## {#attributedto}
 
 This property provides the authors of the text, either as a string, an object, or an array.
 
@@ -89,23 +93,23 @@ As an array, the `attributedTo` property can include multiple authors, either as
 
 The `attributedTo` property provides the same functionality as the `author` property of an item in RSS 2.0, with additional features.
 
-### `published` {#published}
+## `published` ## {#published}
 
 The publication date of the text should be in the [published](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-published) property. This should be a [dateTime](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-datetime) string in the format `YYYY-MM-DDTHH:MM:SSZ`.
 
 This property provides the same functionality as the `pubDate` property in RSS 2.0.
 
-### `updated` {#updated}
+## `updated` ## {#updated}
 
 If the object has been updated, the date of the last update should be in the [updated](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-updated) property. This should be a [dateTime](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-datetime) string in the format `YYYY-MM-DDTHH:MM:SSZ`. If the property is not present, consumers can assume that the object has not been modified since the `published` date.
 
-### `image` {#image}
+## `image` ## {#image}
 
 The [image](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-image) property provides a notable or representative image for the text. It can be included by reference as an `id` or with an `Image` type object.
 
 There can be multiple values for the `image` property, either as an array of `id` strings or `Image` objects. Publishers should provide these in order of importance, with the most important image first. Consumers can use as many or as few as needed.
 
-### `content` {#content}
+## `content` ## {#content}
 
 The full text of the article or blog post should be in the [content](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-content) property. This should be HTML. Using `mediaType` to set a different media type presumes that consumers will be able to display that type.
 
@@ -141,11 +145,11 @@ The HTML should only include the content of the text. Additional navigation to o
 
 Any embedded media like images, video or audio in the `content` property should also be listed in the `attachment` property so that consumers can pre-fetch the media.
 
-### `source` {#source}
+## `source` ## {#source}
 
 If the text was originally created in a different format, the original source should be in the [source](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-source) property to allow editing the content. It should include the `mediaType` of the source format and the `content` property with the original content.
 
-### `replies` {#replies}
+## `replies` ## {#replies}
 
 Comments on the text should be linked in the [replies](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-replies) property. This should be a URL that resolves to a collection of objects for the replies.
 
@@ -153,34 +157,34 @@ Comments are usually `Note` objects, but can be other types of objects like `Art
 
 This property provides the same functionality as the `comments` property in RSS 2.0.
 
-### `inReplyTo` {#inreplyto}
+## `inReplyTo` ## {#inreplyto}
 
 If the text is a reply to another ActivityPub object, such as an `Article` or `Note`, the `inReplyTo` property can include a string with the URL of the object being replied to, or a JSON object representing that object.
 
 If the text is a commentary on or review of a particular link on the Web, the `inReplyTo` property can include a `Link` object with a `href` property that is the URL of the linked resource.
 
-### `attachment` {#attachment}
+## `attachment` ## {#attachment}
 
 The [attachment](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-attachment) property provides additional media that is part of the text. This can include images, video, audio, or other media. Consumers can use this property to pre-fetch media for display without needing to load and parse the full `content` property.
 
-### `tag` {#tag}
+## `tag` ## {#tag}
 
 The [tag](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-tag) property provides additional metadata about the text. There are two important types of tags:
 
 - [Hashtag](https://swicg.github.io/miscellany/#Hashtag) objects, which represent a topic or category that the text is about. These should have a `name` property with the tag text.
 - [Mention](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-mention) objects, which represent a mention of an actor, such as an ActivityPub actor. These should have an `href` property with the URL of the actor's profile page.
 
-### `context` {#context}
+## `context` ## {#context}
 
 If the text is part of a larger collection, the [context](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-context) property can provide a link to the collection. An example might be an article in a series, a newspaper column, a blog category (although `tag` may be better here) or a section of a magazine.
 
 There can be multiple `context` properties, either as an array of strings or objects or both.
 
-### `generator` {#generator}
+## `generator` ## {#generator}
 
 The [generator](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-generator) property provides information about the software that generated the text. This is usually an `Application` or `Service` object with an `id` and a `name` property.
 
-### `preview` {#preview}
+## `preview` ## {#preview}
 
 In AS2, the `preview` property provides an abbreviated version of the content of the object. Especially for microblogging applications, the `preview` property is a useful fallback for supporting unrecognized object types like `Article`.
 
@@ -194,13 +198,13 @@ The `image` property of the `Article` may be included in the `preview` property 
 
 The `preview` property may have an `id` property.
 
-### `to`, `cc`, `bcc`, `bto`, `audience` {#to-cc-bcc-bto-audience}
+## `to`, `cc`, `bcc`, `bto`, `audience` ## {#to-cc-bcc-bto-audience}
 
 As with other AS2 object types, the `to`, `cc`, `bcc`, `bto`, and `audience` properties identify the addressees of the text. For ActivityPub, they also determine the delivery targets of the text.
 
 The addressing properties provide an access control mechanism for AS2. Publishers and consumers should not disclose the properties of any AS2 object type, including the `Article` type, with anyone except the addressees, listed in these addressing properties, or the creator(s), listed in the `attributedTo` property.
 
-### `sensitive` {#sensitive}
+## `sensitive` ## {#sensitive}
 
 [sensitive](https://swicg.github.io/miscellany/#sensitive) marks an article as potentially sensitive, controversial, or disturbing in the author's opinion. As a non-exhaustive list and depending on context, nudity, sexual activity, violence, or spoilers for a movie or book may be considered sensitive.
 
@@ -213,11 +217,11 @@ To help the user decide whether to read the article or view its media, the consu
 - `name`: as described above, the title of the `Article`. Authors are more likely to leak sensitive material in the title, so the subject and/or hashtags should be used first.
 - `summary`: as described above. Only as a last resort when other properties are not defined; a well-written summary is likely to include significant excerpts or summation of the sensitive content.
 
-## Examples {#examples}
+# Examples # {#examples}
 
 This section includes examples of long-form text objects. Note that for brevity, the content is not actually multi-paragraph text.
 
-### Long-form text with included content {#long-form-text-with-included-content}
+## Long-form text with included content ## {#long-form-text-with-included-content}
 
 ```
 {
@@ -233,7 +237,7 @@ This section includes examples of long-form text objects. Note that for brevity,
 }
 ```
 
-### Long-form text with external content {#long-form-text-with-external-content}
+## Long-form text with external content ## {#long-form-text-with-external-content}
 
 ```
 {
@@ -248,7 +252,7 @@ This section includes examples of long-form text objects. Note that for brevity,
 }
 ```
 
-### Long-form text with full author information {#long-form-text-with-full-author-information}
+## Long-form text with full author information ## {#long-form-text-with-full-author-information}
 
 ```
 {
@@ -274,7 +278,7 @@ This section includes examples of long-form text objects. Note that for brevity,
 }
 ```
 
-### Long-form text with embedded images {#long-form-text-with-embedded-images}
+## Long-form text with embedded images ## {#long-form-text-with-embedded-images}
 
 
 ```
@@ -303,7 +307,7 @@ This section includes examples of long-form text objects. Note that for brevity,
 }
 ```
 
-### Long-form text with tags {#long-form-text-with-tags}
+## Long-form text with tags ## {#long-form-text-with-tags}
 
 ```
 {
@@ -330,7 +334,7 @@ This section includes examples of long-form text objects. Note that for brevity,
 }
 ```
 
-### Long-form text with context {#long-form-text-with-context}
+## Long-form text with context ## {#long-form-text-with-context}
 
 ```
 {
@@ -350,7 +354,7 @@ This section includes examples of long-form text objects. Note that for brevity,
 }
 ```
 
-### Long-form text with preview {#long-form-text-with-preview}
+## Long-form text with preview ## {#long-form-text-with-preview}
 
 ```
 {
@@ -382,7 +386,7 @@ This section includes examples of long-form text objects. Note that for brevity,
 }
 ```
 
-### Long-form text with senstive content {#long-form-text-with-senstive-content}
+## Long-form text with senstive content ## {#long-form-text-with-senstive-content}
 
 This article includes a spoiler about the 1941 film *Citizen Kane*. The `sensitive` property is set to `true`, and the `dcterms:subject` property is used to indicate the topic of the article.
 
@@ -408,42 +412,42 @@ This article includes a spoiler about the 1941 film *Citizen Kane*. The `sensiti
 }
 ```
 
-## User interface guidance {#user-interface-guidance}
+# User interface guidance # {#user-interface-guidance}
 
 Consumers should use their native interfaces to handle `Article` objects in an intuitive way that integrates well with other object types. The following illustrations provide examples of how `Article` objects might be displayed in a stream-oriented social web interface, such as a microblogging application. The UI elements are labelled with the properties of the `Article` object that most likely correspond to them.
 
-### In stream, with image {#in-stream-with-image}
+## In stream, with image ## {#in-stream-with-image}
 
 An example of a long-form text object with an `image` property displayed in a social stream.
 
 <img width="1071" height="680" src="in-stream-with-image.drawio.svg" alt="Article in stream, with image">
 
-### In stream, without image {#in-stream-without-image}
+## In stream, without image ## {#in-stream-without-image}
 
 An example of a long-form text object without an `image` property displayed in a social stream.
 
 <img width="1096" height="470" src="in-stream-no-image.drawio.svg" alt="Article in stream, without image">
 
-### In stream, no title {#in-stream-no-title}
+## In stream, no title ## {#in-stream-no-title}
 
 An example of a long-form text object without a `name` property displayed in a social stream.
 
 <img width="1096" height="470" src="in-stream-no-title.drawio.svg" alt="Article in stream, no title">
 
-### In stream, sensitive content {#in-stream-sensitive-content}
+## In stream, sensitive content ## {#in-stream-sensitive-content}
 
 An example of a long-form text object with a `sensitive` property displayed in a social stream with a content warning.
 
 <img width="1096" height="470" src="content-warning.drawio.svg" alt="Article in stream, sensitive content">
 
 
-### In stream, with preview {#in-stream-with-preview}
+## In stream, with preview ## {#in-stream-with-preview}
 
 An example of a long-form text object with a `preview` property displayed in a social stream. Note that the consumer is responsible for displaying a link to the article's full content.
 
 <img width="1096" height="470" src="preview.drawio.svg" alt="Article in stream, with preview">
 
-## References {#references}
+# References # {#references}
 
 - James Snell, Evan Prodromou, [Activity Streams 2.0](https://www.w3.org/TR/activitystreams-core/), 2017
 - James Snell, Evan Prodromou, [Activity Vocabulary](https://www.w3.org/TR/activitystreams-vocabulary/), 2017
@@ -451,7 +455,7 @@ An example of a long-form text object with a `preview` property displayed in a s
 - Dave Winer, [RSS 2.0 Specification](https://cyber.harvard.edu/rss/rss.html), 2003
 
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -460,7 +464,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 
@@ -468,7 +472,7 @@ CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
 
 To the extent possible under law, the authors of this Fediverse Enhancement Proposal have waived all copyright and related or neighboring rights to this work.
 
-## Supporting files {#supporting-files}
+# Supporting files # {#supporting-files}
 
 - [content-warning.drawio.svg](content-warning.drawio.svg)
 - [in-stream-no-image.drawio.svg](in-stream-no-image.drawio.svg)

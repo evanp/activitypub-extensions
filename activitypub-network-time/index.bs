@@ -18,13 +18,17 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Introduction {#introduction}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Introduction # {#introduction}
 
 Leslie Lamport introduced the idea of logical clocks in [Time, Clocks, and the Ordering of Events in a Distributed System](https://lamport.azurewebsites.net/pubs/time-clocks.pdf). A logical clock can capture the causal ordering of events in a distributed system. Lamport calls it the "happened-before" relationship.
 
 This FEP defines a scalar logical clock system for the ActivityPub network. The time is represented by a 64-bit integer value shared between servers on the network. Unlike Lamport's distributed systems, the unit of change in the ActivityPub network is the activity. Activities are assigned the logical clock time from when they were performed; other objects have the clock time of the last activity that changed their state.
 
-## Terms {#terms}
+# Terms # {#terms}
 
 The JSON-LD context for ActivityPub network time is available at <a href="https://w3id.org/fep/4f18">https://w3id.org/fep/4f18</a>. Its contents are as follows:
 
@@ -40,11 +44,11 @@ The JSON-LD context for ActivityPub network time is available at <a href="https:
 }
 ```
 
-### networkTime {#networktime}
+## networkTime ## {#networktime}
 
 `networkTime` is a 64-bit unsigned integer representing the logical clock time of an object.
 
-## Specification {#specification}
+# Specification # {#specification}
 
 - A [Federated Server](https://www.w3.org/TR/activitypub/#specification-profiles) SHOULD maintain a persistent logical clock value as a 64-bit unsigned integer.
 - A Federated Server SHOULD initialize its logical clock value to 0.
@@ -53,11 +57,11 @@ The JSON-LD context for ActivityPub network time is available at <a href="https:
 - When it [retrieves any ActivityPub object](https://www.w3.org/TR/activitypub/#retrieving-objects) from a remote server, if the object has a `networkTime` property, the Federated Server SHOULD set its logical clock to the maximum of its current value and the value of the object's `networkTime` property.
 - When an activity with a `networkTime` property from a remote server is [delivered](https://www.w3.org/TR/activitypub/#delivery), the Federated Server SHOULD set its logical clock to the maximum of its current value and the value of the activity's `networkTime` property.
 
-## Examples {#examples}
+# Examples # {#examples}
 
 The following examples show how a Federated Server can maintain a logical clock value and assign `networkTime` properties to activities and other objects.
 
-### Local Create activity {#local-create-activity}
+## Local Create activity ## {#local-create-activity}
 
 The Federated Server has a logical clock value of 32102. An actor creates a new `Note` object. The Federated Server increments its logical clock value 32103, and generates a `Create` activity with a `networkTime` property set to the new value:
 
@@ -152,7 +156,7 @@ The actor refers to the `outbox` collection, but otherwise its properties are no
 }
 ```
 
-### Local Like activity {#local-like-activity}
+## Local Like activity ## {#local-like-activity}
 
 The Federated Server has a logical clock value of 282539. An actor likes a `Note` object. The Federated Server increments its logical clock value 282540, and generates a `Like` activity with a `networkTime` property set to the new value:
 
@@ -241,7 +245,7 @@ The `Like` activity modifies the actor's `liked` collection, so the Federated Se
 
 The actor's outbox collection and outbox collection page are modified as in [Local Create activity](#local-create-activity).
 
-### Remote Create activity {#remote-create-activity}
+## Remote Create activity ## {#remote-create-activity}
 
 The Federated Server has a logical clock value of 397739. A `Create` activity is received at an actor's inbox.
 
@@ -330,7 +334,7 @@ The `object` of the received activity is a `Note` in reply to a local `Note`. Th
 }
 ```
 
-### Remote Accept activity {#remote-accept-activity}
+## Remote Accept activity ## {#remote-accept-activity}
 
 The Federated Server has a logical clock value of 561624. It receives an `Accept` activity at its `sharedInbox` endpoint.
 
@@ -393,7 +397,7 @@ The first page of the `following` collection is also updated:
 
 The receiving actor's inbox collection and inbox collection page are modified as in [remote Create activity](#remote-create-activity). Their `networkTime` properties are each set to the maximum of their existing value and the `Accept` activity's `networkTime` value of 519645, even though the Federated Server's logical clock value is higher.
 
-### Fetching a remote ActivityPub object {#fetching-a-remote-activitypub-object}
+## Fetching a remote ActivityPub object ## {#fetching-a-remote-activitypub-object}
 
 The Federated Server has a logical clock value of 624844. It fetches a `Note` object from a remote server:
 
@@ -414,7 +418,7 @@ The Federated Server has a logical clock value of 624844. It fetches a `Note` ob
 
 The note's `networkTime` value is higher than the Federated Server's logical clock value, so the Federated Server updates its logical clock value to the network time of the note.
 
-## Security Considerations {#security-considerations}
+# Security Considerations # {#security-considerations}
 
 Remote servers can include network time values that exhaust or overflow the shared logical clock space. For example, a remote server could send an activity with `networkTime` set to 2^64-1, such that the Federated Server will overflow the logical clock on its next activity.
 
@@ -422,7 +426,7 @@ One mitigation is to disallow changes to the logical clock value with too high a
 
 Another mitigation is to establish a trust metric with remote servers, and only set the logical clock value when network time is received from a trusted server.
 
-## Appendix A: Scale {#appendix-a-scale}
+# Appendix A: Scale # {#appendix-a-scale}
 
 A 64-bit integer should be sufficient for this logical clock. [Fedidb.com] shows an average of 0.98 statuses (that is, notes and other content) per user per month on the ActivityPub network for the six months ending in September 2026. New content is not the only type of activity distributed on the network; we here assume an outer bound of about 10x multiplier to account for likes, follows, shares, edits, deletes, and other activities performed by an actor.
 
@@ -430,7 +434,7 @@ We can scale this behaviour to account for global growth of the Fediverse. A glo
 
 JSON, as defined in [RFC 8259](https://www.rfc-editor.org/info/rfc8259/), uses floating-point numbers with the [IEEE 754](https://standards.ieee.org/ieee/754/6210/) standard. This limits numbers that can be represented in JSON to 2^53. At the rate of 100 billion activities per month, that allows 7505 years of logical clock values.
 
-## References {#references}
+# References # {#references}
 
 - Christine Lemmer-Webber, Jessica Tallon, Erin Shepherd, Amy Guy, Evan Prodromou, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
 - Leslie Lamport, [Time, Clocks, and the Ordering of Events in a Distributed System](https://lamport.azurewebsites.net/pubs/time-clocks.pdf), 1978
@@ -439,7 +443,7 @@ JSON, as defined in [RFC 8259](https://www.rfc-editor.org/info/rfc8259/), uses f
 - IEEE, "IEEE Standard for Floating-Point Arithmetic", [IEEE 754](https://standards.ieee.org/ieee/754/6210/), 2019.
 
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -448,7 +452,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 
@@ -456,6 +460,6 @@ CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
 
 To the extent possible under law, the authors of this Fediverse Enhancement Proposal have waived all copyright and related or neighboring rights to this work.
 
-## Supporting files {#supporting-files}
+# Supporting files # {#supporting-files}
 
 - [fep-4f18.jsonld](fep-4f18.jsonld)

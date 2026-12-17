@@ -18,7 +18,11 @@ Boilerplate: copyright no, conformance no, references no
 Markup Shorthands: markdown yes, markdown-blockquotes yes, css no
 </pre>
 
-## Introduction {#introduction}
+<div class="note">
+[STATUSTEXT]
+</div>
+
+# Introduction # {#introduction}
 
 In ActivityPub (AP), an **actor** is an ActivityPub object that produces activities. The actor's `outbox` is the collection of activities that the actor has produced.
 
@@ -41,7 +45,7 @@ Having more content producers is better for all users, and thus better for more 
 
 This subset of ActivityPub, called **ActivityPoll**, describes the reduced responsibilities of the publisher, the increased responsibilities of the consumer, and methods for indicating use of polling.
 
-## Publishers {#publishers}
+# Publishers # {#publishers}
 
 ActivityPoll publishers host one or more ActivityPoll actors. ActivityPoll actors are valid ActivityPub actors and ActivityPub objects. They MUST have at least the following properties:
 
@@ -54,13 +58,13 @@ Other properties of an [Activity Streams 2.0](https://www.w3.org/TR/activitystre
 
 Other properties of an [ActivityPub actor](https://www.w3.org/TR/activitypub/#actors) object MAY be included.
 
-### Inbox {#inbox}
+## Inbox ## {#inbox}
 
 If an actor is poll-only, and does not support the ActivityPub federation protocol, the IRI of the `inbox` property of the actor MUST respond with a [405 Method Not Allowed](https://datatracker.ietf.org/doc/html/rfc9110#name-405-method-not-allowed) response to HTTP POST requests.
 
 Publishers MAY also indicate that delivery is not supported using the `pollOnly` property defined in this specification, setting it to `true`. This does not override the requirement to have an `inbox` property that returns a 405 HTTP status on POST.
 
-### Outbox {#outbox}
+## Outbox ## {#outbox}
 
 The actor's `outbox` property is an `OrderedCollection` in reverse chronological order. It MAY be [paginated](https://www.w3.org/TR/activitystreams-core/#paging).
 
@@ -72,11 +76,11 @@ Activities in the `outbox`, and all the object properties of the activities, MUS
 
 To make incremental polling manageable, ordering of activities in the `outbox` collection SHOULD be stable. New activities SHOULD be prepended to the collection. Deleted activities SHOULD be replaced by a [Tombstone](https://www.w3.org/TR/activitystreams-vocabulary/#dfn-tombstone) object.
 
-### Authentication {#authentication}
+## Authentication ## {#authentication}
 
 ActivityPoll servers MAY require authentication, such as [OAuth 2.0](https://datatracker.ietf.org/doc/html/rfc6749) or [HTTP Signatures](https://swicg.github.io/activitypub-http-signature/). Collections such as `outbox` MAY be filtered according to the access level of the authenticated client.
 
-### Lack of activity side effects {#lack-of-activity-side-effects}
+## Lack of activity side effects ## {#lack-of-activity-side-effects}
 
 Without an `inbox` that can receive incoming activities, an ActivityPoll publisher might not maintain many of the state changes that are typical side effects of such activities. A non-exhaustive list of collections affected by inbound activities:
 
@@ -87,11 +91,11 @@ Without an `inbox` that can receive incoming activities, an ActivityPoll publish
 
 Publishers SHOULD omit these properties from objects and actors if they will not be maintained.
 
-### Webfinger {#webfinger}
+## Webfinger ## {#webfinger}
 
 ActivityPoll servers MAY implement [Webfinger](https://www.w3.org/community/reports/socialcg/CG-FINAL-apwf-20240608/) to allow `user@hostname` addressing for actors. Because Webfinger requires different content based on a query parameter, it is difficult to implement for static web sites, unless they only support a single actor.
 
-## Consumers {#consumers}
+# Consumers # {#consumers}
 
 ActivityPoll consumers read the `outbox` collection of an actor to retrieve activities and distribute them.
 
@@ -99,21 +103,21 @@ ActivityPoll consumers SHOULD support [HTTP Caching](https://datatracker.ietf.or
 
 Because the `outbox` property is ordered in reverse chronological order, consumers SHOULD use the results of their last poll to limit requests to the publishing server. Keeping a "last read" activity ID between polls can be used to limit the requests to only activities and pages published since that ID.
 
-### Following {#following}
+## Following ## {#following}
 
 ActivityPoll consumers SHOULD include remote ActivityPoll actors in their actors' `following` collections.
 
-### Polling frequency {#polling-frequency}
+## Polling frequency ## {#polling-frequency}
 
 Polling frequency in syndication systems is important. If polling is too infrequent, new activities aren't processed in a timely fashion. If polling is too frequent, it abuses publisher and consumer resources without any new activities being delivered.
 
 The `updateInterval` property of an actor can indicate how often the actor generates activities. Consumers SHOULD use this information to schedule polling requests. Consumers MAY use heuristics to schedule polling requests, such as median time between activities previously seen. Consumers MAY set a minimum frequency for polling actors, such as daily or monthly.
 
-### Local delivery {#local-delivery}
+## Local delivery ## {#local-delivery}
 
 If the addressing properties of an activity by an ActivityPoll actor include actors on the consumer server, the consumer SHOULD deliver the activities to those actors' `inbox` collections. ActivityPoll consumers MAY deliver activities by ActivityPoll publisher actors to other servers, for example for [inbox forwarding](https://www.w3.org/TR/activitypub/#inbox-forwarding).
 
-### Activity side effects {#activity-side-effects}
+## Activity side effects ## {#activity-side-effects}
 
 Some activities, or their objects, MAY be added to special collections on the consumer server. These include:
 
@@ -124,7 +128,7 @@ Some activities, or their objects, MAY be added to special collections on the co
 
 Other side effects MAY be implemented by the consuming server.
 
-## Context {#context}
+# Context # {#context}
 
 This specification includes a context document that defines the optional properties of an ActivityPoll actor.
 
@@ -140,11 +144,11 @@ This specification includes a context document that defines the optional propert
 
 The context can be included using the context URL `https://w3id.org/fep/b06c`, as illustrated in the examples below.
 
-### `pollOnly` {#pollonly}
+## `pollOnly` ## {#pollonly}
 
 This is a boolean property that can be used to determine if an actor does not deliver activities remotely. Its default value is `false`.
 
-### `updateInterval` {#updateinterval}
+## `updateInterval` ## {#updateinterval}
 
 This property represents a typical interval between activities in the `outbox` of the actor. It is expressed as an [xsd:duration](https://www.w3.org/TR/xmlschema11-2/#duration) value. Some example values:
 
@@ -156,9 +160,9 @@ This property represents a typical interval between activities in the `outbox` o
 
 This interval conveys a rough estimate of update frequency, not a commitment. Different types of actors often have different posting profiles. Automated actors often have regular intervals for activities. Real-world humans, on the other hand, tend to cluster into "sessions", when a human being makes a number of activities in only a few minutes or hours.
 
-## Examples {#examples}
+# Examples # {#examples}
 
-### Minimal ActivityPoll Actor {#minimal-activitypoll-actor}
+## Minimal ActivityPoll Actor ## {#minimal-activitypoll-actor}
 
 This minimal actor provides just enough information to be a useful ActivityPoll object.
 
@@ -212,7 +216,7 @@ The outbox for this actor is not paginated.
 }
 ```
 
-### Publication {#publication}
+## Publication ## {#publication}
 
 This example models a simple ActivityPoll actor for a Web magazine. By [embedding](https://www.w3.org/TR/json-ld11/#embedding) node objects into the document, the publisher can dramatically reduce the number of HTTP requests required to check for updates.
 
@@ -306,7 +310,7 @@ This example models a simple ActivityPoll actor for a Web magazine. By [embeddin
 }
 ```
 
-### Social Network Interactions {#social-network-interactions}
+## Social Network Interactions ## {#social-network-interactions}
 
 This example models a simple social network user, with reaction activities to content published elsewhere.
 
@@ -355,19 +359,19 @@ This example models a simple social network user, with reaction activities to co
 }
 ```
 
-## Privacy considerations {#privacy-considerations}
+# Privacy considerations # {#privacy-considerations}
 
 This specification allows publishers to implement authentication for ActivityPub objects, actors, and collections. However, authentication is difficult to implement for static web sites. Features that depend on authentication, such as non-public objects or blocking users or domains, will be hard to implement or enforce with ActivityPoll.
 
-## Implementation notes {#implementation-notes}
+# Implementation notes # {#implementation-notes}
 
 The subset of ActivityPub outlined in this specification does not preclude the use of the ActivityPub API for publishing activities, even if they are not delivered to remote addressees.
 
-## History {#history}
+# History # {#history}
 
 Read-only, poll-based syndication feeds are a common pattern on the Web. [RSS 1.0](https://web.resource.org/rss/1.0/), [RSS 2.0](https://cyber.harvard.edu/rss/), [Atom](https://tools.ietf.org/html/rfc4287), and other syndication formats have been used for decades to provide a simple way to transfer content from one Web site to another. [Atom Activity Streams 1.0](https://activitystrea.ms/specs/atom/1.0/) enhanced Atom with richer data about social networking activities, such as comments, likes, and shares.
 
-## References {#references}
+# References # {#references}
 
 - Christine Lemmer-Webber, Jessica Tallon, Erin Shepherd, Amy Guy, Evan Prodromou, [ActivityPub](https://www.w3.org/TR/activitypub/), 2018
 - Aaron Swartz, [RSS1](https://web.resource.org/rss/1.0/), 2000
@@ -381,7 +385,7 @@ Read-only, poll-based syndication feeds are a common pattern on the Web. [RSS 1.
 - a, Evan Prodromou, [Webfinger](https://www.w3.org/community/reports/socialcg/CG-FINAL-apwf-20240608/), 2024
 
 
-## License {#license}
+# License # {#license}
 
 Copyright © 2026 Evan Prodromou. This edition is distributed under the
 [W3C Software and Document License (2023)](https://www.w3.org/copyright/software-license-2023/).
@@ -390,7 +394,7 @@ is included in this publication. This edition includes material republished
 from the FEP identified above, with editorial changes for Bikeshed publication.
 The upstream FEP content remains available under its original CC0 dedication.
 
-## Upstream copyright notice {#copyright}
+# Upstream copyright notice # {#copyright}
 
 The following notice applies to the upstream FEP:
 
@@ -398,6 +402,6 @@ CC0 1.0 Universal (CC0 1.0) Public Domain Dedication
 
 To the extent possible under law, the authors of this Fediverse Enhancement Proposal have waived all copyright and related or neighboring rights to this work.
 
-## Supporting files {#supporting-files}
+# Supporting files # {#supporting-files}
 
 - [fep-b06c.jsonld](fep-b06c.jsonld)
